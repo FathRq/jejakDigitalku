@@ -77,11 +77,12 @@ export function Survey() {
   }
 
   return (
-    <PhoneFrame>
+    <PhoneFrame size="focus">
       <TopBar
         eyebrow="Kuesioner"
         title={step === 0 ? "Pengalaman menggunakan" : "Kesan & masukan"}
         code={participantCode}
+        className="lg:px-6"
       >
         <div className="flex items-center justify-between gap-3">
           <ProgressDots current={step + 1} total={2} />
@@ -91,10 +92,10 @@ export function Survey() {
         </div>
       </TopBar>
 
-      <main className="flex-1 overflow-y-auto px-4 py-4">
+      <main className="flex-1 overflow-y-auto px-4 py-4 lg:px-6 lg:py-5">
         {step === 0 ? (
-          <div className="animate-fade-in space-y-2.5">
-            <div className="rounded-[1.5rem] border border-brand-200 bg-brand-50 p-4">
+          <div className="animate-fade-in space-y-2.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-2.5 lg:space-y-0">
+            <div className="rounded-[1.5rem] border border-brand-200 bg-brand-50 p-4 lg:col-span-2">
               <p className="flex items-center gap-1.5 text-xs font-extrabold text-brand-800">
                 <Icon name="info" size={15} /> Skala 1–5
               </p>
@@ -115,8 +116,8 @@ export function Survey() {
             ))}
           </div>
         ) : (
-          <div className="animate-fade-in space-y-2.5">
-            <div className="rounded-[1.5rem] border border-line bg-white p-4">
+          <div className="animate-fade-in space-y-2.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-2.5 lg:space-y-0">
+            <div className="rounded-[1.5rem] border border-line bg-white p-4 lg:col-span-2">
               <p className="text-sm font-extrabold text-ink">Seberapa setuju kamu?</p>
               <p className="mt-1 text-[11px] leading-relaxed text-muted">
                 Lima pernyataan singkat tentang pengalaman belajar dan dampaknya
@@ -134,7 +135,7 @@ export function Survey() {
               />
             ))}
 
-            <div className="rounded-[1.5rem] border border-line bg-white p-4">
+            <div className="rounded-[1.5rem] border border-line bg-white p-4 lg:col-span-2">
               <label
                 htmlFor="feedback"
                 className="text-xs font-extrabold uppercase tracking-wider text-ink-soft"
@@ -164,7 +165,7 @@ export function Survey() {
         ) : null}
       </main>
 
-      <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom">
+      <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom lg:px-6">
         <div className="flex items-center gap-2">
           {step === 1 ? (
             <Button

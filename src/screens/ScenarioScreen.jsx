@@ -57,18 +57,19 @@ function FrameViewer({ frame, onAdvance, hint = "Ketuk gambar atau tekan Lanjut"
           className="aspect-video w-full animate-fade-in object-cover"
           loading="eager"
         />
-        <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink/55 px-2 py-1 text-[9px] font-semibold text-white backdrop-blur">
+        <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink/55 px-2 py-1 text-[9px] font-semibold text-white backdrop-blur lg:right-3 lg:top-3 lg:px-3 lg:py-1.5 lg:text-[11px]">
           <Icon name="play" size={10} />
-          {hint}
+          <span className="lg:hidden">{hint}</span>
+          <span className="hidden lg:inline">Klik gambar atau tekan Lanjut</span>
         </span>
       </button>
 
-      <div className="p-4">
+      <div className="p-4 lg:p-5">
         <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-600">
           Narasi
         </p>
         <p
-          className="mt-1.5 text-sm font-medium leading-relaxed text-ink-soft"
+          className="mt-1.5 text-sm font-medium leading-relaxed text-ink-soft lg:text-base"
           aria-live="polite"
         >
           {frame.teks}
@@ -210,12 +211,13 @@ export function ScenarioScreen() {
   const isAftermath = phase === "aftermath";
 
   return (
-    <PhoneFrame>
+    <PhoneFrame size="stage">
       <TopBar
         eyebrow={`Skenario ${scenario.nomor} · ${scenario.tema}`}
         title={scenario.judul}
         code={participantCode}
         onBack={() => setExitOpen(true)}
+        className="lg:px-6"
       >
         <div className="flex items-center gap-2">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-brand-100">
@@ -230,11 +232,11 @@ export function ScenarioScreen() {
         </div>
       </TopBar>
 
-      <div className="shrink-0 px-4 pt-3">
+      <div className="shrink-0 px-4 pt-3 lg:px-6">
         <ScoreBar scores={scores} compact />
       </div>
 
-      <main ref={mainRef} className="flex-1 overflow-y-auto px-4 py-3">
+      <main ref={mainRef} className="flex-1 overflow-y-auto px-4 py-3 lg:px-6 lg:py-5">
         {phase === "story" ? (
           <div className="animate-fade-in">
             <FrameViewer frame={currentFrame} onAdvance={advanceStory} />
@@ -267,31 +269,31 @@ export function ScenarioScreen() {
                   <Icon name="alert" size={11} />
                   Saatnya memilih
                 </p>
-                <h1 className="mt-1.5 text-base font-extrabold leading-snug text-white">
+                <h1 className="mt-1.5 text-base font-extrabold leading-snug text-white lg:text-2xl">
                   {scenario.keputusan.pertanyaan}
                 </h1>
               </div>
             </div>
 
-            <div className="mt-3 space-y-2">
+            <div className="mt-3 grid gap-2 lg:grid-cols-2 lg:gap-3">
               {scenario.keputusan.pilihan.map((option, optionIndex) => (
                 <button
                   key={option.id}
                   type="button"
                   onClick={() => setPendingChoice(option)}
-                  className="flex w-full items-start gap-2.5 rounded-2xl border border-line bg-white p-3 text-left transition hover:border-brand-400 hover:bg-brand-50/50 active:scale-[0.99]"
+                  className="flex w-full items-start gap-2.5 rounded-2xl border border-line bg-white p-3 text-left transition hover:border-brand-400 hover:bg-brand-50/50 active:scale-[0.99] lg:p-4"
                 >
                   <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-extrabold text-brand-700">
                     {LETTERS[optionIndex]}
                   </span>
-                  <span className="text-sm leading-relaxed text-ink-soft">
+                  <span className="text-sm leading-relaxed text-ink-soft lg:text-[15px]">
                     {option.teks}
                   </span>
                 </button>
               ))}
             </div>
 
-            <p className="mt-3 rounded-2xl bg-brand-50 p-3 text-[11px] leading-relaxed text-brand-900/70">
+            <p className="mt-3 rounded-2xl bg-brand-50 p-3 text-[11px] leading-relaxed text-brand-900/70 lg:text-xs">
               Setiap pilihan mengubah skor Privasi, Reputasi, dan Keamanan. Tidak
               ada jawaban yang menghakimi—pilih sesuai keputusanmu, lalu lihat
               dampaknya.
@@ -314,14 +316,14 @@ export function ScenarioScreen() {
                     <Icon name="sparkles" size={11} />
                     Dampak pilihanmu
                   </p>
-                  <h2 className="mt-1.5 text-lg font-extrabold leading-snug text-white">
+                  <h2 className="mt-1.5 text-lg font-extrabold leading-snug text-white lg:text-2xl">
                     {choice.konsekuensi.judul}
                   </h2>
                 </div>
               </div>
 
-              <div className="p-4">
-                <p className="text-sm leading-relaxed text-ink-soft">
+              <div className="p-4 lg:p-6">
+                <p className="text-sm leading-relaxed text-ink-soft lg:text-base">
                   {choice.konsekuensi.teks}
                 </p>
 
@@ -348,7 +350,7 @@ export function ScenarioScreen() {
                 <Button
                   full
                   size="lg"
-                  className="mt-4"
+                  className="mt-4 lg:ml-auto lg:w-auto lg:min-w-64"
                   onClick={() => updateRun({ phase: "aftermath", index: 0 })}
                 >
                   Lihat refleksinya
@@ -381,45 +383,56 @@ export function ScenarioScreen() {
 
         {phase === "reflection" ? (
           <div className="animate-rise space-y-3">
-            <div className="rounded-[1.75rem] border border-line bg-white p-5 shadow-card">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
-                <Icon name="check" size={12} />
-                Skenario selesai
-              </span>
-              <h2 className="mt-2 text-xl font-extrabold leading-tight text-ink">
-                Refleksi: {scenario.tema}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                {scenario.refleksi.narasi}
-              </p>
+            <div className="rounded-[1.75rem] border border-line bg-white p-5 shadow-card lg:p-6">
+              <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
+                    <Icon name="check" size={12} />
+                    Skenario selesai
+                  </span>
+                  <h2 className="mt-2 text-xl font-extrabold leading-tight text-ink lg:text-2xl">
+                    Refleksi: {scenario.tema}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft lg:text-base">
+                    {scenario.refleksi.narasi}
+                  </p>
+                </div>
 
-              <div className="mt-4 rounded-2xl bg-brand-50 p-3.5">
-                <p className="flex items-center gap-1.5 text-xs font-extrabold text-brand-800">
-                  <Icon name="sparkles" size={15} />
-                  Tips praktis
-                </p>
-                <ul className="mt-2 space-y-1.5">
-                  {scenario.refleksi.tips.map((tip) => (
-                    <li
-                      key={tip}
-                      className="flex items-start gap-2 text-xs leading-relaxed text-brand-900/80"
-                    >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
-                      {tip}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                <div className="mt-4 lg:mt-0">
+                  <div className="rounded-2xl bg-brand-50 p-3.5">
+                    <p className="flex items-center gap-1.5 text-xs font-extrabold text-brand-800">
+                      <Icon name="sparkles" size={15} />
+                      Tips praktis
+                    </p>
+                    <ul className="mt-2 space-y-1.5">
+                      {scenario.refleksi.tips.map((tip) => (
+                        <li
+                          key={tip}
+                          className="flex items-start gap-2 text-xs leading-relaxed text-brand-900/80 lg:text-[13px]"
+                        >
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
+                          {tip}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-              <div className="mt-4">
-                <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-muted">
-                  Perubahan skor skenario ini
-                </p>
-                <DeltaChips before={scenarioRun.before} after={scores} />
+                  <div className="mt-4">
+                    <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-muted">
+                      Perubahan skor skenario ini
+                    </p>
+                    <DeltaChips before={scenarioRun.before} after={scores} />
+                  </div>
+                </div>
               </div>
             </div>
 
-            <Button full size="lg" onClick={() => finishScenario(scenario.id)}>
+            <Button
+              full
+              size="lg"
+              className="lg:mx-auto lg:flex lg:max-w-md"
+              onClick={() => finishScenario(scenario.id)}
+            >
               Selesai & kembali ke Beranda
               <Icon name="check" size={18} />
             </Button>
@@ -428,15 +441,17 @@ export function ScenarioScreen() {
       </main>
 
       {phase === "story" || isAftermath ? (
-        <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom">
-          <Button full size="lg" onClick={advanceCurrent}>
-            {phase === "story" && index === storyFrames.length - 1
-              ? "Ambil keputusan"
-              : isAftermath && index === aftermathFrames.length - 1
-                ? "Lihat tips"
-                : "Lanjut"}
-            <Icon name="arrowRight" size={18} />
-          </Button>
+        <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom lg:px-6">
+          <div className="mx-auto w-full lg:max-w-md">
+            <Button full size="lg" onClick={advanceCurrent}>
+              {phase === "story" && index === storyFrames.length - 1
+                ? "Ambil keputusan"
+                : isAftermath && index === aftermathFrames.length - 1
+                  ? "Lihat tips"
+                  : "Lanjut"}
+              <Icon name="arrowRight" size={18} />
+            </Button>
+          </div>
         </footer>
       ) : null}
 

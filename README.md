@@ -29,6 +29,10 @@ npm run assets   # konversi aset desain ke WebP
 - Setiap skenario berisi cerita bergambar, satu titik keputusan, konsekuensi, dan refleksi + tips.
 - Skenario 3 memiliki epilog tambahan bila peserta memilih jalur aman.
 
+## Tampilan
+
+Mobile-first mulai 360 px dengan target sentuh minimal 44 px. Di ponsel, layar aplikasi memakai tinggi penuh; tablet (≥768 px) memakai panel 672 px; desktop (≥1024 px) memakai layout lebar—Beranda dan Rapor dua kolom, skenario hingga 896 px, serta tes, profil, dan kuesioner dalam kolom fokus. Modal tampil sebagai bottom sheet di ponsel dan dialog tengah di layar besar.
+
 ## Aturan skor
 
 Tiga indikator: **Privasi**, **Reputasi**, **Keamanan** (mulai 100, dibatasi 0–100).

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { PhoneFrame } from "../components/layout/PhoneFrame";
 import { Button } from "../components/ui/Button";
-import { Icon } from "../components/ui/Icon";
+import { Icon, Logo } from "../components/ui/Icon";
 import { Modal } from "../components/ui/Modal";
 import { ScoreBar } from "../components/ui/ScoreBar";
 import { useAuth } from "../context/AuthContext";
@@ -31,6 +31,212 @@ function DeltaList({ before, after }) {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+function ScenarioCard({ scenario, done, running, blocked, featured, onOpen }) {
+  return (
+    <article
+      className={cn(
+        "overflow-hidden rounded-[1.5rem] border bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-float",
+        done ? "border-emerald-200" : "border-line",
+        featured && "lg:col-span-2 lg:grid lg:grid-cols-2 lg:items-center",
+      )}
+    >
+      <div className="relative aspect-[16/9] overflow-hidden bg-brand-100">
+        <img
+          src={scenario.cover}
+          alt={`Ilustrasi ${scenario.judul}`}
+          loading="lazy"
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/55 via-ink/5 to-transparent" />
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-extrabold text-brand-700 backdrop-blur">
+          Skenario {scenario.nomor}
+        </span>
+        {done ? (
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-[10px] font-extrabold text-white">
+            <Icon name="check" size={12} />
+            Selesai
+          </span>
+        ) : running ? (
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-extrabold text-amber-950">
+            <Icon name="play" size={11} />
+            Berjalan
+          </span>
+        ) : null}
+        <div className="absolute bottom-2.5 left-3 right-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-white/80">
+            {scenario.tema}
+          </p>
+          <h3 className="text-base font-extrabold leading-tight text-white">
+            {scenario.judul}
+          </h3>
+        </div>
+      </div>
+
+      <div className="p-3.5 lg:p-4">
+        {featured ? (
+          <>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-brand-700">
+              {scenario.tema}
+            </p>
+            <h3 className="mt-0.5 text-lg font-extrabold leading-tight text-ink">
+              {scenario.judul}
+            </h3>
+          </>
+        ) : null}
+        <p className="text-xs leading-relaxed text-muted">{scenario.ringkas}</p>
+        <Button
+          full
+          className="mt-2.5"
+          variant={done ? "soft" : "primary"}
+          disabled={blocked}
+          onClick={onOpen}
+        >
+          {done
+            ? "Lihat ringkasan"
+            : running
+              ? "Lanjutkan skenario"
+              : blocked
+                ? "Selesaikan skenario berjalan"
+                : "Mulai skenario"}
+          {!blocked ? <Icon name="arrowRight" size={16} /> : null}
+        </Button>
+      </div>
+    </article>
+  );
+}
+
+function ScenarioSection({
+  id,
+  results,
+  scenarioRun,
+  completedCount,
+  onOpen,
+  className = "",
+  grid = false,
+}) {
+  return (
+    <section id={id} className={cn("scroll-mt-4", className)}>
+      <div className="flex items-end justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-extrabold tracking-tight text-ink">
+            Peta Skenario
+          </h2>
+          <p className="text-xs text-muted">
+            Pilih cerita, ambil keputusan, lihat dampaknya.
+          </p>
+        </div>
+        <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold text-brand-700 ring-1 ring-line">
+          {completedCount}/3 selesai
+        </span>
+      </div>
+
+      <div className={cn("mt-3", grid ? "grid gap-3 lg:grid-cols-2" : "space-y-3")}>
+        {SCENARIOS.map((scenario, scenarioIndex) => {
+          const done = Boolean(results[scenario.id]);
+          const running = scenarioRun?.scenarioId === scenario.id;
+          const blocked = Boolean(scenarioRun) && !running && !done;
+
+          return (
+            <ScenarioCard
+              key={scenario.id}
+              scenario={scenario}
+              done={done}
+              running={running}
+              blocked={blocked}
+              featured={grid && scenarioIndex === SCENARIOS.length - 1}
+              onOpen={() => onOpen(scenario.id)}
+            />
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function ResumeCard({ scenario, onResume }) {
+  if (!scenario) return null;
+
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-3">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-600 text-white">
+        <Icon name="play" size={18} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[10px] font-extrabold uppercase tracking-wider text-brand-700">
+          Skenario berjalan
+        </p>
+        <p className="truncate text-sm font-bold text-ink">
+          {scenario.tema} · {scenario.judul}
+        </p>
+      </div>
+      <Button size="sm" onClick={onResume}>
+        Lanjutkan
+      </Button>
+    </div>
+  );
+}
+
+function ReportCard({ allScenariosDone, completedCount, onOpen, className = "" }) {
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-[1.5rem] border border-line bg-white p-4 shadow-card",
+        className,
+      )}
+    >
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-100 text-brand-700">
+        <Icon name="report" size={21} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-extrabold text-ink">
+          {allScenariosDone ? "Rapor digitalmu siap" : "Lanjut lapor?"}
+        </p>
+        <p className="text-[11px] leading-snug text-muted">
+          {allScenariosDone
+            ? "Lihat skor akhir, gelar, dan tips belajarmu."
+            : `Selesaikan ${3 - completedCount} skenario lagi untuk membuka rapor.`}
+        </p>
+      </div>
+      <Button
+        size="sm"
+        variant={allScenariosDone ? "primary" : "soft"}
+        onClick={onOpen}
+      >
+        {allScenariosDone ? "Buka" : "Cek"}
+      </Button>
+    </div>
+  );
+}
+
+function ProgressCard({ completedCount }) {
+  return (
+    <div className="rounded-[1.5rem] border border-line bg-white p-4 shadow-card">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-extrabold text-ink">Progres belajar</p>
+        <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand-700">
+          {completedCount}/3
+        </span>
+      </div>
+      <div className="mt-2.5 flex gap-1.5">
+        {SCENARIOS.map((scenario) => (
+          <span
+            key={scenario.id}
+            className={cn(
+              "h-2 flex-1 rounded-full",
+              completedCount >= scenario.nomor ? "bg-brand-600" : "bg-brand-100",
+            )}
+          />
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] leading-relaxed text-muted">
+        {completedCount === 3
+          ? "Semua skenario selesai. Buka rapor untuk melihat hasil akhir."
+          : "Selesaikan ketiga skenario untuk membuka rapor digital."}
+      </p>
     </div>
   );
 }
@@ -109,10 +315,15 @@ export function Home() {
     setLockedOpen(true);
   }
 
+  function scrollToScenarios() {
+    const id = window.innerWidth >= 1024 ? "peta-skenario-desktop" : "peta-skenario";
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
-    <PhoneFrame>
-      <header className="shrink-0 border-b border-line/80 bg-white px-4 pb-3 pt-3">
-        <div className="flex items-center gap-3">
+    <PhoneFrame size="wide">
+      <header className="shrink-0 border-b border-line/80 bg-white px-4 py-3 lg:px-6">
+        <div className="flex items-center gap-3 lg:hidden">
           <span
             className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-2xl shadow-[0_8px_18px_-12px_rgba(31,18,53,0.4)]"
             style={{ background: avatar.background }}
@@ -138,152 +349,133 @@ export function Home() {
             <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-white" />
           </button>
         </div>
+
+        <div className="hidden items-center gap-3 lg:flex">
+          <div className="flex items-center gap-2.5">
+            <Logo size={34} />
+            <span className="text-lg font-extrabold tracking-tight text-ink">
+              Jejak Digitalku
+            </span>
+          </div>
+
+          <nav className="ml-4 flex items-center gap-1">
+            {[
+              { label: "Beranda", icon: "home", active: true, onClick: () => {} },
+              { label: "Skenario", icon: "map", onClick: scrollToScenarios },
+              { label: "Lapor", icon: "report", onClick: handleReport },
+              { label: "Profil", icon: "user", onClick: () => setProfileOpen(true) },
+            ].map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={item.onClick}
+                className={cn(
+                  "inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition",
+                  item.active
+                    ? "bg-brand-50 text-brand-700"
+                    : "text-muted hover:bg-brand-50 hover:text-brand-700",
+                )}
+              >
+                <Icon name={item.icon} size={16} />
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-2">
+            <span className="rounded-full bg-brand-50 px-3 py-1.5 text-[11px] font-bold text-brand-700">
+              Kode {participantCode}
+            </span>
+            <button
+              type="button"
+              onClick={() => setNotifOpen(true)}
+              className="relative grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-ink-soft transition hover:bg-brand-50"
+              aria-label="Notifikasi"
+            >
+              <Icon name="bell" size={18} />
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-white" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              className="flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 transition hover:bg-brand-50"
+            >
+              <span
+                className="grid h-8 w-8 place-items-center rounded-full text-lg"
+                style={{ background: avatar.background }}
+                aria-hidden="true"
+              >
+                {avatar.emoji}
+              </span>
+              <span className="max-w-[10rem] truncate text-xs font-bold text-ink">
+                @{profile?.username ?? "siswa"}
+              </span>
+            </button>
+          </div>
+        </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto px-4 py-4 pb-6">
-        <ScoreBar scores={scores} />
+      <main className="flex-1 overflow-y-auto px-4 py-4 pb-6 lg:px-6 lg:py-5">
+        <div className="lg:hidden">
+          <ScoreBar scores={scores} />
 
-        {runningScenario ? (
-          <div className="mt-3 flex items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-600 text-white">
-              <Icon name="play" size={18} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-brand-700">
-                Skenario berjalan
-              </p>
-              <p className="truncate text-sm font-bold text-ink">
-                {runningScenario.tema} · {runningScenario.judul}
-              </p>
-            </div>
-            <Button size="sm" onClick={() => openScenario(runningScenario.id)}>
-              Lanjutkan
-            </Button>
+          {runningScenario ? (
+            <ResumeCard
+              scenario={runningScenario}
+              onResume={() => openScenario(runningScenario.id)}
+            />
+          ) : null}
+
+          <ScenarioSection
+            id="peta-skenario"
+            results={results}
+            scenarioRun={scenarioRun}
+            completedCount={completedCount}
+            onOpen={handleScenario}
+            className="mt-6"
+          />
+
+          <ReportCard
+            allScenariosDone={allScenariosDone}
+            completedCount={completedCount}
+            onOpen={handleReport}
+            className="mt-4"
+          />
+        </div>
+
+        <div className="hidden lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-5">
+          <div className="space-y-3 lg:sticky lg:top-0">
+            <ScoreBar scores={scores} />
+            {runningScenario ? (
+              <ResumeCard
+                scenario={runningScenario}
+                onResume={() => openScenario(runningScenario.id)}
+              />
+            ) : null}
+            <ProgressCard completedCount={completedCount} />
+            <ReportCard
+              allScenariosDone={allScenariosDone}
+              completedCount={completedCount}
+              onOpen={handleReport}
+            />
           </div>
-        ) : null}
 
-        <section id="peta-skenario" className="mt-6 scroll-mt-4">
-          <div className="flex items-end justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-extrabold tracking-tight text-ink">
-                Peta Skenario
-              </h2>
-              <p className="text-xs text-muted">
-                Pilih cerita, ambil keputusan, lihat dampaknya.
-              </p>
-            </div>
-            <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold text-brand-700 ring-1 ring-line">
-              {completedCount}/3 selesai
-            </span>
-          </div>
-
-          <div className="mt-3 space-y-3">
-            {SCENARIOS.map((scenario) => {
-              const done = Boolean(results[scenario.id]);
-              const running = scenarioRun?.scenarioId === scenario.id;
-              const blocked = Boolean(scenarioRun) && !running && !done;
-
-              return (
-                <article
-                  key={scenario.id}
-                  className={cn(
-                    "overflow-hidden rounded-[1.5rem] border bg-white shadow-card transition",
-                    done ? "border-emerald-200" : "border-line",
-                  )}
-                >
-                  <div className="relative aspect-[16/9] overflow-hidden bg-brand-100">
-                    <img
-                      src={scenario.cover}
-                      alt={`Ilustrasi ${scenario.judul}`}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-ink/55 via-ink/5 to-transparent" />
-                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-extrabold text-brand-700 backdrop-blur">
-                      Skenario {scenario.nomor}
-                    </span>
-                    {done ? (
-                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-[10px] font-extrabold text-white">
-                        <Icon name="check" size={12} />
-                        Selesai
-                      </span>
-                    ) : running ? (
-                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-extrabold text-amber-950">
-                        <Icon name="play" size={11} />
-                        Berjalan
-                      </span>
-                    ) : null}
-                    <div className="absolute bottom-2.5 left-3 right-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-white/80">
-                        {scenario.tema}
-                      </p>
-                      <h3 className="text-base font-extrabold leading-tight text-white">
-                        {scenario.judul}
-                      </h3>
-                    </div>
-                  </div>
-
-                  <div className="p-3.5">
-                    <p className="text-xs leading-relaxed text-muted">
-                      {scenario.ringkas}
-                    </p>
-                    <Button
-                      full
-                      className="mt-2.5"
-                      variant={done ? "soft" : "primary"}
-                      disabled={blocked}
-                      onClick={() => handleScenario(scenario.id)}
-                    >
-                      {done
-                        ? "Lihat ringkasan"
-                        : running
-                          ? "Lanjutkan skenario"
-                          : blocked
-                            ? "Selesaikan skenario berjalan"
-                            : "Mulai skenario"}
-                      {!blocked ? <Icon name="arrowRight" size={16} /> : null}
-                    </Button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="mt-4">
-          <div className="flex items-center gap-3 rounded-[1.5rem] border border-line bg-white p-4 shadow-card">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-100 text-brand-700">
-              <Icon name="report" size={21} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-extrabold text-ink">
-                {allScenariosDone ? "Rapor digitalmu siap" : "Lanjut lapor?"}
-              </p>
-              <p className="text-[11px] leading-snug text-muted">
-                {allScenariosDone
-                  ? "Lihat skor akhir, gelar, dan tips belajarmu."
-                  : `Selesaikan ${3 - completedCount} skenario lagi untuk membuka rapor.`}
-              </p>
-            </div>
-            <Button size="sm" variant={allScenariosDone ? "primary" : "soft"} onClick={handleReport}>
-              {allScenariosDone ? "Buka" : "Cek"}
-            </Button>
-          </div>
-        </section>
+          <ScenarioSection
+            id="peta-skenario-desktop"
+            results={results}
+            scenarioRun={scenarioRun}
+            completedCount={completedCount}
+            onOpen={handleScenario}
+            grid
+          />
+        </div>
       </main>
 
-      <nav className="shrink-0 border-t border-line bg-white px-2 pb-1 pt-2 safe-bottom">
+      <nav className="shrink-0 border-t border-line bg-white px-2 pb-1 pt-2 safe-bottom lg:hidden">
         <div className="grid grid-cols-4">
           {[
             { label: "Beranda", icon: "home", active: true, onClick: () => {} },
-            {
-              label: "Skenario",
-              icon: "map",
-              onClick: () =>
-                document
-                  .getElementById("peta-skenario")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-            },
+            { label: "Skenario", icon: "map", onClick: scrollToScenarios },
             { label: "Lapor", icon: "report", onClick: handleReport },
             { label: "Profil", icon: "user", onClick: () => setProfileOpen(true) },
           ].map((item) => (

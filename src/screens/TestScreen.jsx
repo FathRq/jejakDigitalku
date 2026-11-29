@@ -80,27 +80,28 @@ export function TestScreen({
 
   if (result) {
     return (
-      <PhoneFrame>
+      <PhoneFrame size="focus">
         <TopBar
           eyebrow={isPost ? "Post-Test" : "Pre-Test"}
           title="Selesai"
           code={participantCode}
+          className="lg:px-6"
         >
           <ProgressDots current={questions.length} total={questions.length} />
         </TopBar>
 
-        <main className="flex-1 overflow-y-auto px-4 py-5">
-          <div className="animate-rise rounded-[1.75rem] border border-line bg-white p-5 shadow-card">
+        <main className="flex-1 overflow-y-auto px-4 py-5 lg:px-6">
+          <div className="animate-rise rounded-[1.75rem] border border-line bg-white p-5 shadow-card lg:p-7">
             <p className="inline-flex rounded-full bg-brand-50 px-3 py-1 text-[11px] font-extrabold text-brand-700">
               {isPost ? "Hasil Post-Test" : "Hasil Pre-Test"}
             </p>
 
-            <h1 className="mt-3 text-xl font-extrabold text-ink">
+            <h1 className="mt-3 text-xl font-extrabold text-ink lg:text-2xl">
               {isPost ? "Post-test selesai!" : "Hasil Pre-Test kamu"}
             </h1>
 
             <div className="mt-4 flex items-end gap-3">
-              <p className="text-6xl font-extrabold leading-none text-brand-600">
+              <p className="text-6xl font-extrabold leading-none text-brand-600 lg:text-7xl">
                 {result.correct}
               </p>
               <p className="pb-1 text-lg font-bold text-ink-soft">
@@ -160,7 +161,7 @@ export function TestScreen({
           </div>
         </main>
 
-        <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom">
+        <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom lg:px-6">
           <Button full size="lg" onClick={finish}>
             {isPost ? "Lanjut ke Kuesioner" : "Lanjut Buat Profil"}
             <Icon name="arrowRight" size={18} />
@@ -171,17 +172,18 @@ export function TestScreen({
   }
 
   return (
-    <PhoneFrame>
+    <PhoneFrame size="focus">
       <TopBar
         eyebrow={isPost ? "Post-Test" : "Pre-Test"}
         title={`Soal ${index + 1} dari ${questions.length}`}
         code={participantCode}
+        className="lg:px-6"
       >
         <ProgressDots current={index + 1} total={questions.length} />
       </TopBar>
 
-      <main className="flex-1 overflow-y-auto px-4 py-4">
-        <div className="animate-fade-in rounded-[1.75rem] border border-line bg-white p-4 shadow-card sm:p-5">
+      <main className="flex-1 overflow-y-auto px-4 py-4 lg:px-6 lg:py-5">
+        <div className="animate-fade-in rounded-[1.75rem] border border-line bg-white p-4 shadow-card sm:p-5 lg:p-7">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-extrabold text-brand-700">
               {question.tema}
@@ -192,7 +194,7 @@ export function TestScreen({
             </span>
           </div>
 
-          <h1 className="mt-3 text-base font-bold leading-relaxed text-ink">
+          <h1 className="mt-3 text-base font-bold leading-relaxed text-ink lg:text-lg">
             {question.pertanyaan}
           </h1>
 
@@ -206,7 +208,7 @@ export function TestScreen({
                   onClick={() => selectOption(optionIndex)}
                   aria-pressed={active}
                   className={cn(
-                    "flex w-full items-start gap-2.5 rounded-2xl border p-3 text-left transition",
+                    "flex w-full items-start gap-2.5 rounded-2xl border p-3 text-left transition lg:p-4",
                     active
                       ? "border-brand-600 bg-brand-50 shadow-[0_10px_22px_-18px_rgba(109,40,217,0.9)]"
                       : "border-line bg-white hover:border-brand-300 hover:bg-brand-50/40",
@@ -224,7 +226,7 @@ export function TestScreen({
                   </span>
                   <span
                     className={cn(
-                      "text-sm leading-relaxed",
+                      "text-sm leading-relaxed lg:text-[15px]",
                       active ? "font-semibold text-brand-900" : "text-ink-soft",
                     )}
                   >
@@ -242,7 +244,7 @@ export function TestScreen({
         </div>
       </main>
 
-      <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom">
+      <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom lg:px-6">
         <div className="flex items-center gap-2">
           <Button
             variant="secondary"
