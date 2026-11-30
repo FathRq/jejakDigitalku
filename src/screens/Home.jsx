@@ -4,6 +4,7 @@ import { Button } from "../components/ui/Button";
 import { Icon } from "../components/ui/Icon";
 import { Modal } from "../components/ui/Modal";
 import { ScoreBar } from "../components/ui/ScoreBar";
+import { useAuth } from "../context/AuthContext";
 import { useSession } from "../context/SessionContext";
 import { SCENARIOS, getScenario } from "../data/scenarios";
 import { getAvatar } from "../data/avatars";
@@ -47,6 +48,7 @@ export function Home() {
     go,
     reset,
   } = useSession();
+  const { signOut } = useAuth();
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -336,6 +338,17 @@ export function Home() {
           }}
         >
           Mulai ulang sesi
+        </Button>
+        <Button
+          full
+          variant="ghost"
+          className="mt-2"
+          onClick={() => {
+            setProfileOpen(false);
+            void signOut();
+          }}
+        >
+          Keluar
         </Button>
       </Modal>
 

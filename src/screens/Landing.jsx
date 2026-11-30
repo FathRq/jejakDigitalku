@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Button } from "../components/ui/Button";
 import { Icon, Logo } from "../components/ui/Icon";
 import { Modal } from "../components/ui/Modal";
+import { useAuth } from "../context/AuthContext";
 import { useSession } from "../context/SessionContext";
 import { cn } from "../lib/utils";
 
@@ -42,19 +43,33 @@ const GUIDE = [
   "Lihat rapor digital, post-test, dan kuesioner.",
 ];
 
-export function Landing() {
+export function Landing({ onRequireAuth } = {}) {
   const { startSession, participantCode } = useSession();
+  const { session, user, displayName, signOut } = useAuth();
   const [codeModal, setCodeModal] = useState(false);
-  const [loginModal, setLoginModal] = useState(false);
   const [code, setCode] = useState(participantCode ?? "");
   const [error, setError] = useState("");
 
+  const isPublic = !session;
   const cleanCode = useMemo(() => code.trim().toUpperCase(), [code]);
 
   function openCodeModal() {
     setCode(participantCode ?? "");
     setError("");
     setCodeModal(true);
+  }
+
+  // In public mode (no session) the start actions route to login first.
+  function handleStartClick() {
+    if (isPublic) {
+      onRequireAuth?.("login");
+      return;
+    }
+    openCodeModal();
+  }
+
+  function handleLogout() {
+    void signOut();
   }
 
   function handleStart(event) {
@@ -86,22 +101,40 @@ export function Landing() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLoginModal(true)}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-600 px-3 text-sm font-bold text-white transition hover:bg-brand-700 sm:px-4"
-            >
-              Login
-            </button>
-            <button
-              type="button"
-              onClick={() => setLoginModal(true)}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-brand-600 bg-white px-3 text-sm font-bold text-brand-700 transition hover:bg-brand-50 sm:px-4"
-            >
-              SignUp
-            </button>
-          </div>
+          {isPublic ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onRequireAuth?.("login")}
+                className="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-600 px-3 text-sm font-bold text-white transition hover:bg-brand-700 sm:px-4"
+              >
+                Masuk
+              </button>
+              <button
+                type="button"
+                onClick={() => onRequireAuth?.("register")}
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-brand-600 bg-white px-3 text-sm font-bold text-brand-700 transition hover:bg-brand-50 sm:px-4"
+              >
+                Daftar
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span
+                className="hidden max-w-40 truncate rounded-xl bg-brand-100 px-3 py-2 text-sm font-bold text-brand-800 sm:inline-flex"
+                title={user?.email}
+              >
+                {displayName ?? user?.email?.split("@")[0]}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-brand-600 bg-white px-3 text-sm font-bold text-brand-700 transition hover:bg-brand-50 sm:px-4"
+              >
+                Keluar
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
@@ -123,7 +156,7 @@ export function Landing() {
                   privasi, dan etika berinternet.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                  <Button size="lg" onClick={openCodeModal} className="px-6">
+                  <Button size="lg" onClick={handleStartClick} className="px-6">
                     Get Started
                     <Icon name="arrowRight" size={18} />
                   </Button>
@@ -186,7 +219,7 @@ export function Landing() {
                   <Button
                     full
                     className="mt-3"
-                    onClick={openCodeModal}
+                    onClick={handleStartClick}
                     variant={feature.key === "story" ? "secondary" : "primary"}
                   >
                     {feature.cta}
@@ -301,40 +334,6 @@ export function Landing() {
         </form>
       </Modal>
 
-      <Modal
-        open={loginModal}
-        onClose={() => setLoginModal(false)}
-        title="Login & SignUp segera hadir"
-      >
-        <div className="grid place-items-center py-3">
-          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-brand-100 text-brand-700">
-            <Icon name="lock" size={28} />
-          </span>
-        </div>
-        <p className="text-center text-sm leading-relaxed text-muted">
-          Untuk menjaga data tetap anonim, sesi simulasi dimulai dengan{" "}
-          <strong className="text-ink">kode peserta</strong> dari guru, tanpa akun
-          email atau kata sandi.
-        </p>
-        <Button
-          full
-          size="lg"
-          className="mt-4"
-          onClick={() => {
-            setLoginModal(false);
-            openCodeModal();
-          }}
-        >
-          Gunakan kode peserta
-        </Button>
-        <button
-          type="button"
-          onClick={() => setLoginModal(false)}
-          className="mt-2 min-h-11 w-full rounded-2xl text-sm font-semibold text-muted transition hover:bg-black/5"
-        >
-          Nanti saja
-        </button>
-      </Modal>
     </div>
   );
 }

@@ -1,8 +1,8 @@
 # Jejak Digitalku
 
-Simulasi **visual novel** literasi digital untuk siswa: penipuan online, hoaks, dan privasi data. Peserta masuk dengan kode anonim, mengerjakan pre-test, membuat profil fiktif, memainkan tiga skenario, lalu melihat rapor digital, post-test, dan kuesioner.
+Simulasi **visual novel** literasi digital untuk siswa: penipuan online, hoaks, dan privasi data. Peserta login, lalu mulai sesi dengan kode anonim, mengerjakan pre-test, membuat profil fiktif, memainkan tiga skenario, lalu melihat rapor digital, post-test, dan kuesioner.
 
-Dibangun dengan **React 19 + Vite 8 + Tailwind CSS 4**. Progres disimpan di `localStorage`; hasil bisa dikirim ke server lokal (file JSON), Google Apps Script, atau diunduh manual.
+Dibangun dengan **React 19 + Vite 8 + Tailwind CSS 4 + Supabase** (autentikasi email/kata sandi). Progres disimpan di `localStorage`; hasil bisa dikirim ke server lokal (file JSON), Google Apps Script, atau diunduh manual.
 
 ## Menjalankan
 
@@ -22,9 +22,9 @@ npm run assets   # konversi aset desain ke WebP
 
 ## Alur
 
-`Landing → Pre-Test (5 soal) → Profil fiktif → 3 skenario (bebas urutan) → Rapor → Post-Test (5 soal) → Kuesioner SUS + kepuasan → Selesai`
+`Landing → Login/Daftar → Pre-Test (5 soal) → Profil fiktif → 3 skenario (bebas urutan) → Rapor → Post-Test (5 soal) → Kuesioner SUS + kepuasan → Selesai`
 
-- Tombol **Login / SignUp** di landing hanya membuka penjelasan "segera hadir" dan mengarahkan peserta memakai kode peserta. Tidak ada autentikasi.
+- Autentikasi email + kata sandi via **Supabase** (fitur login dari `main`): tombol **Masuk / Daftar** di landing membuka layar login/registrasi; sesi baru bisa dimulai setelah login, dan **Keluar** tersedia di landing serta modal profil. Nama display dibaca dari tabel `profiles`.
 - Skenario boleh dimainkan dalam urutan bebas. Rapor terbuka setelah ketiganya selesai.
 - Setiap skenario berisi cerita bergambar, satu titik keputusan, konsekuensi, dan refleksi + tips.
 - Skenario 3 memiliki epilog tambahan bila peserta memilih jalur aman.
