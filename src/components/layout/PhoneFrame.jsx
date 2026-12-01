@@ -1,24 +1,86 @@
 import { cn } from "../../lib/utils";
+import { Logo } from "../ui/Icon";
 
-const SIZES = {
-  phone: "md:max-w-lg lg:max-w-md lg:h-[min(880px,calc(100svh-3rem))]",
-  focus: "md:max-w-2xl lg:max-w-3xl lg:h-[min(920px,calc(100svh-3rem))]",
-  stage: "md:max-w-2xl lg:max-w-4xl lg:h-[min(960px,calc(100svh-3rem))]",
-  wide: "md:max-w-2xl lg:max-w-6xl lg:h-[calc(100svh-3rem)]",
-};
-
-export function PhoneFrame({ children, size = "phone", className = "" }) {
+/**
+ * PhoneFrame — dual-mode layout component.
+ *
+ * Mobile  (< lg): full-screen, occupies the whole viewport.
+ * Desktop (≥ lg): two-column layout — left sidebar + right content panel
+ *                 that is capped at phone-width so the UI feels native.
+ *
+ * Props:
+ *   sidebar  – React node rendered in the left sidebar (desktop only).
+ *              When omitted a minimal brand strip is shown.
+ */
+export function PhoneFrame({ children, className = "", sidebar }) {
   return (
-    <div className="min-h-svh bg-[radial-gradient(circle_at_top,#ede9fe_0%,#f7f5fb_45%,#f7f5fb_100%)] md:grid md:place-items-center md:p-4 lg:p-6">
-      <div
-        className={cn(
-          "relative mx-auto flex h-svh w-full max-w-md flex-col overflow-hidden bg-canvas",
-          "md:h-[calc(100svh-2rem)] md:rounded-[2rem] md:border md:border-white/70 md:shadow-float",
-          SIZES[size] ?? SIZES.phone,
-          className,
-        )}
-      >
+    <>
+      {/* ── Mobile: single-column full-height ───────────────── */}
+      <div className={cn(
+        "flex h-svh w-full flex-col overflow-hidden bg-canvas",
+        "lg:hidden",
+        className,
+      )}>
         {children}
+      </div>
+
+      {/* ── Desktop: sidebar + full-width content panel ─────── */}
+      <div className="hidden lg:flex h-svh w-full overflow-hidden bg-canvas">
+        {/* Left sidebar */}
+        <aside className="h-svh w-72 shrink-0 flex flex-col border-r border-line/80 bg-white px-6 py-7 xl:w-80 overflow-y-auto">
+          {sidebar ?? <DefaultSidebar />}
+        </aside>
+
+        {/* Right content panel — fills remaining desktop width */}
+        <div
+          className={cn(
+            "flex flex-1 min-w-0 h-svh flex-col overflow-hidden bg-canvas",
+            className,
+          )}
+        >
+          {children}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function DefaultSidebar() {
+  return (
+    <div className="flex flex-col h-full">
+      {/* Brand */}
+      <div className="flex items-center gap-2.5">
+        <Logo size={36} />
+        <span className="text-lg font-extrabold tracking-tight text-ink">Jejak Digitalku</span>
+      </div>
+
+      <p className="mt-3 text-sm leading-relaxed text-muted">
+        Simulasi literasi digital interaktif untuk memahami jejak digital, privasi, dan keamanan data.
+      </p>
+
+      <div className="mt-6 rounded-2xl bg-brand-50 p-4 space-y-2.5">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-brand-700">Alur simulasi</p>
+        {[
+          "Pre-Test pengetahuan awal",
+          "Buat profil fiktif",
+          "Jalani 3 skenario interaktif",
+          "Lihat rapor digital",
+          "Post-Test & kuesioner",
+        ].map((step, i) => (
+          <div key={step} className="flex items-start gap-2.5">
+            <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-200 text-xs font-extrabold text-brand-700">
+              {i + 1}
+            </span>
+            <p className="text-sm text-brand-900/80">{step}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-auto rounded-2xl border border-line bg-white p-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-muted">Privasi</p>
+        <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+          Semua data tersimpan anonim. Tidak ada nama asli, email, atau lokasi nyata yang dikumpulkan.
+        </p>
       </div>
     </div>
   );

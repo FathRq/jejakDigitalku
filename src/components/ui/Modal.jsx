@@ -34,7 +34,7 @@ export function Modal({ open, onClose, title, children, className = "" }) {
         )}
       >
         <div className="mb-3 flex items-start justify-between gap-3">
-          <h2 className="text-base font-extrabold text-ink">{title}</h2>
+          <h2 className="text-lg font-extrabold text-ink">{title}</h2>
           <button
             type="button"
             onClick={onClose}

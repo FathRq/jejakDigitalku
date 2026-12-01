@@ -48,6 +48,73 @@ export function TestScreen({
     [answers],
   );
 
+  const desktopSidebar = (
+    <div className="flex flex-col h-full">
+      <div>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-brand-700">
+          {isPost ? "Evaluasi Akhir" : "Evaluasi Awal"}
+        </p>
+        <p className="mt-1 text-xl font-extrabold text-ink">
+          {isPost ? "Post-Test" : "Pre-Test"}
+        </p>
+        <p className="mt-1 text-sm text-muted">Kode peserta: {participantCode}</p>
+      </div>
+
+      <div className="mt-5 rounded-2xl bg-brand-50 p-4">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-brand-700 mb-3">
+          Daftar soal
+        </p>
+        <div className="grid grid-cols-5 gap-2">
+          {questions.map((item, qIdx) => {
+            const isAnswered = Number.isInteger(answers[qIdx]);
+            const isCurrent = !result && qIdx === index;
+            return (
+              <button
+                key={item.id ?? qIdx}
+                type="button"
+                disabled={Boolean(result)}
+                onClick={() => setIndex(qIdx)}
+                className={cn(
+                  "grid h-9 place-items-center rounded-xl text-sm font-extrabold transition",
+                  isCurrent
+                    ? "bg-brand-600 text-white shadow-sm"
+                    : isAnswered
+                      ? "bg-brand-200 text-brand-800"
+                      : "bg-white text-muted border border-line",
+                )}
+              >
+                {qIdx + 1}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-sm font-semibold text-brand-800">
+          {result
+            ? `Selesai · ${result.correct}/${result.total} benar`
+            : `${answeredCount} dari ${questions.length} soal dijawab`}
+        </p>
+      </div>
+
+      <div className="mt-4 rounded-2xl border border-line bg-white p-4">
+        <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
+          <Icon name="info" size={16} className="text-brand-600" />
+          Petunjuk
+        </p>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">
+          {isPost
+            ? "Bandingkan pemahamanmu setelah menjalani semua skenario interaktif."
+            : "Jawab sesuai pengetahuan awalmu saat ini. Tidak ada penalti untuk jawaban salah."}
+        </p>
+      </div>
+
+      <div className="mt-auto rounded-2xl border border-line bg-white p-3.5">
+        <p className="text-xs leading-relaxed text-muted">
+          Progres tersimpan otomatis dengan kode {participantCode}.
+        </p>
+      </div>
+    </div>
+  );
+
   function selectOption(optionIndex) {
     setAnswers((current) => {
       const next = [...current];
@@ -80,7 +147,7 @@ export function TestScreen({
 
   if (result) {
     return (
-      <PhoneFrame size="focus">
+      <PhoneFrame sidebar={desktopSidebar}>
         <TopBar
           eyebrow={isPost ? "Post-Test" : "Pre-Test"}
           title="Selesai"
@@ -90,13 +157,13 @@ export function TestScreen({
           <ProgressDots current={questions.length} total={questions.length} />
         </TopBar>
 
-        <main className="flex-1 overflow-y-auto px-4 py-5 lg:px-6">
-          <div className="animate-rise rounded-[1.75rem] border border-line bg-white p-5 shadow-card lg:p-7">
-            <p className="inline-flex rounded-full bg-brand-50 px-3 py-1 text-[11px] font-extrabold text-brand-700">
+        <main className="flex-1 overflow-y-auto px-4 py-5 lg:px-8 lg:py-6">
+          <div className="animate-rise rounded-[1.75rem] border border-line bg-white p-5 shadow-card lg:p-6">
+            <p className="inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-extrabold text-brand-700">
               {isPost ? "Hasil Post-Test" : "Hasil Pre-Test"}
             </p>
 
-            <h1 className="mt-3 text-xl font-extrabold text-ink lg:text-2xl">
+            <h1 className="mt-3 text-2xl font-extrabold text-ink">
               {isPost ? "Post-test selesai!" : "Hasil Pre-Test kamu"}
             </h1>
 
@@ -121,14 +188,14 @@ export function TestScreen({
               ))}
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+            <p className="mt-4 text-base leading-relaxed text-ink-soft">
               {resultMessage(isPost ? "post" : "pre", result.score, compareScore)}
             </p>
 
             {isPost && Number.isFinite(compareScore) ? (
-              <div className="mt-4 grid grid-cols-2 gap-2">
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
                 <div className="rounded-2xl bg-canvas p-3 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted">
                     Pre-Test
                   </p>
                   <p className="mt-1 text-2xl font-extrabold text-ink-soft">
@@ -136,7 +203,7 @@ export function TestScreen({
                   </p>
                 </div>
                 <div className="rounded-2xl bg-brand-50 p-3 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-brand-700">
+                  <p className="text-xs font-bold uppercase tracking-wider text-brand-700">
                     Post-Test
                   </p>
                   <p className="mt-1 text-2xl font-extrabold text-brand-700">
@@ -146,22 +213,22 @@ export function TestScreen({
               </div>
             ) : null}
 
-            <div className="mt-4 rounded-2xl bg-brand-50 p-3.5">
-              <p className="text-xs leading-relaxed text-brand-900/75">
+            <div className="mt-4 rounded-2xl bg-brand-50 p-4">
+              <p className="text-sm leading-relaxed text-brand-900/80">
                 {isPost
                   ? "Skor ini akan dibandingkan dengan pre-test untuk melihat peningkatan pemahamanmu. Jawaban benar tidak ditampilkan agar refleksi tetap terjadi di akhir sesi."
                   : "Skor ini disimpan sebagai skor awal. Setelah cerita dan rapor digital, kamu akan mengerjakan post-test dan melihat perubahannya."}
               </p>
             </div>
 
-            <p className="mt-3 text-[11px] font-semibold text-muted">
+            <p className="mt-3 text-xs font-semibold text-muted">
               Dijawab {answeredCount} dari {questions.length} soal · Kode{" "}
               {participantCode}
             </p>
           </div>
         </main>
 
-        <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom lg:px-6">
+        <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom lg:px-8">
           <Button full size="lg" onClick={finish}>
             {isPost ? "Lanjut ke Kuesioner" : "Lanjut Buat Profil"}
             <Icon name="arrowRight" size={18} />
@@ -172,7 +239,7 @@ export function TestScreen({
   }
 
   return (
-    <PhoneFrame size="focus">
+    <PhoneFrame sidebar={desktopSidebar}>
       <TopBar
         eyebrow={isPost ? "Post-Test" : "Pre-Test"}
         title={`Soal ${index + 1} dari ${questions.length}`}
@@ -182,23 +249,23 @@ export function TestScreen({
         <ProgressDots current={index + 1} total={questions.length} />
       </TopBar>
 
-      <main className="flex-1 overflow-y-auto px-4 py-4 lg:px-6 lg:py-5">
-        <div className="animate-fade-in rounded-[1.75rem] border border-line bg-white p-4 shadow-card sm:p-5 lg:p-7">
+      <main className="flex-1 overflow-y-auto px-4 py-4 lg:px-8 lg:py-6">
+        <div className="animate-fade-in rounded-[1.75rem] border border-line bg-white p-4 shadow-card sm:p-6">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-extrabold text-brand-700">
+            <span className="inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-extrabold text-brand-700">
               {question.tema}
             </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted">
-              <Icon name="clock" size={12} />
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted">
+              <Icon name="clock" size={14} />
               {isPost ? "Post-test" : "Pre-test"}
             </span>
           </div>
 
-          <h1 className="mt-3 text-base font-bold leading-relaxed text-ink lg:text-lg">
+          <h1 className="mt-3 text-lg font-bold leading-relaxed text-ink sm:text-xl">
             {question.pertanyaan}
           </h1>
 
-          <div className="mt-4 space-y-2">
+          <div className="mt-4 grid gap-2.5 lg:grid-cols-2">
             {question.pilihan.map((option, optionIndex) => {
               const active = selected === optionIndex;
               return (
@@ -208,7 +275,7 @@ export function TestScreen({
                   onClick={() => selectOption(optionIndex)}
                   aria-pressed={active}
                   className={cn(
-                    "flex w-full items-start gap-2.5 rounded-2xl border p-3 text-left transition lg:p-4",
+                    "flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition",
                     active
                       ? "border-brand-600 bg-brand-50 shadow-[0_10px_22px_-18px_rgba(109,40,217,0.9)]"
                       : "border-line bg-white hover:border-brand-300 hover:bg-brand-50/40",
@@ -226,7 +293,7 @@ export function TestScreen({
                   </span>
                   <span
                     className={cn(
-                      "text-sm leading-relaxed lg:text-[15px]",
+                      "text-[15px] leading-relaxed sm:text-base",
                       active ? "font-semibold text-brand-900" : "text-ink-soft",
                     )}
                   >
@@ -237,14 +304,14 @@ export function TestScreen({
             })}
           </div>
 
-          <p className="mt-4 text-[11px] leading-relaxed text-muted">
+          <p className="mt-4 text-sm leading-relaxed text-muted">
             Jawabanmu tidak ditampilkan benar atau salah sampai sesi selesai.
             Kerjakan dengan jujur, ya.
           </p>
         </div>
       </main>
 
-      <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom lg:px-6">
+      <footer className="shrink-0 border-t border-line bg-white px-4 py-3 safe-bottom lg:px-8">
         <div className="flex items-center gap-2">
           <Button
             variant="secondary"
@@ -266,7 +333,7 @@ export function TestScreen({
             <Icon name={isLast ? "check" : "arrowRight"} size={17} />
           </Button>
         </div>
-        <p className="mt-2 text-center text-[10px] font-medium text-muted">
+        <p className="mt-2 text-center text-xs font-medium text-muted">
           Sesi dimulai {startedAt ? "dan progres tersimpan otomatis" : "sekarang"} ·
           Kode {participantCode}
         </p>

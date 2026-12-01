@@ -49,16 +49,16 @@ export function TopBar({
 
         <div className="min-w-0 flex-1">
           {eyebrow ? (
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-brand-700">
+            <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand-700">
               {eyebrow}
             </p>
           ) : null}
-          <p className="truncate text-sm font-bold leading-tight text-ink">{title}</p>
+          <p className="truncate text-base font-bold leading-tight text-ink">{title}</p>
         </div>
 
         {right}
         {code ? (
-          <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700">
+          <span className="shrink-0 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
             Kode: {code}
           </span>
         ) : null}
