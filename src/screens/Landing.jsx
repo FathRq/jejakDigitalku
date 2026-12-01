@@ -143,7 +143,7 @@ export function Landing({ onRequireAuth } = {}) {
           <div className="overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-brand-100 via-violet-100 to-fuchsia-100 p-5 sm:p-8 lg:p-10">
             <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr]">
               <div className="animate-rise">
-                <p className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-brand-700">
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-brand-700">
                   <Icon name="sparkles" size={14} />
                   Simulasi Literasi Digital
                 </p>
@@ -242,8 +242,8 @@ export function Landing({ onRequireAuth } = {}) {
                 ["100%", "Data anonim"],
               ].map(([value, label]) => (
                 <div key={label} className="rounded-2xl bg-white/10 p-3 backdrop-blur">
-                  <p className="text-2xl font-extrabold sm:text-3xl">{value}</p>
-                  <p className="mt-0.5 text-xs font-medium text-white/80 sm:text-sm">{label}</p>
+                  <p className="text-xl font-extrabold sm:text-2xl">{value}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-white/75">{label}</p>
                 </div>
               ))}
             </div>
@@ -270,7 +270,7 @@ export function Landing({ onRequireAuth } = {}) {
       </main>
 
       <footer className="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-line pt-5 text-sm text-muted sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-line pt-5 text-xs text-muted sm:flex-row">
           <div className="flex items-center gap-2">
             <Logo size={26} />
             <span className="font-bold text-ink">Jejak Digitalku</span>

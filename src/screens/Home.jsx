@@ -295,6 +295,10 @@ export function Home() {
     return items;
   }, [allScenariosDone, runningScenario]);
 
+  function scrollToScenarios() {
+    document.getElementById("peta-skenario")?.scrollIntoView({ behavior: "smooth" });
+  }
+
   function handleScenario(scenarioId) {
     if (results[scenarioId]) {
       setRecapId(scenarioId);
